@@ -1,20 +1,27 @@
+
 package banking;
 
 public abstract class Account {
 
-    private long accountNumber;
+    private int accountNumber;
     private Customer customer;
     private double balance;
 
-    // Constructor
-    public Account(long accountNumber, Customer customer, double balance) {
+    public Account(int accountNumber, Customer customer, double balance) {
+        if (customer == null) {
+            throw new IllegalArgumentException("Customer cannot be null.");
+        }
+
+        if (balance < 0) {
+            throw new IllegalArgumentException("Initial balance cannot be negative.");
+        }
+
         this.accountNumber = accountNumber;
         this.customer = customer;
         this.balance = balance;
     }
 
-    // Getters
-    public long getAccountNumber() {
+    public int getAccountNumber() {
         return accountNumber;
     }
 
@@ -26,25 +33,28 @@ public abstract class Account {
         return balance;
     }
 
-    // Deposit money
-    public void deposit(double amount) {
-        if (amount > 0) {
-            balance += amount;
-            System.out.println("Deposit successful!");
-        } else {
-            System.out.println("Invalid deposit amount.");
-        }
+    protected void setBalance(double balance) {
+        this.balance = balance;
     }
 
-    // Abstract method
+    public void deposit(double amount) {
+        if (amount <= 0) {
+            System.out.println("Deposit amount must be greater than zero.");
+            return;
+        }
+
+        balance += amount;
+        System.out.println("Deposit successful.");
+        System.out.println("Updated Balance: " + balance);
+    }
+
+    public abstract void withdraw(double amount);
+
     public abstract double calculateInterest();
 
-    // Display account details
     public void displayAccountDetails() {
         System.out.println("Account Number: " + accountNumber);
-        System.out.println("Account Holder: " +
-                customer.getCustomerName());
-        System.out.println("Balance: Rs. " + balance);
+        System.out.println("Customer Name: " + customer.getCustomerName());
+        System.out.println("Account Balance: " + balance);
     }
 }
-
