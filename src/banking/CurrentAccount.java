@@ -1,52 +1,66 @@
+
 package banking;
+
+import java.math.BigDecimal;
 
 public class CurrentAccount extends Account {
 
-    private double overdraftLimit;
+    private final BigDecimal overdraftLimit;
 
     public CurrentAccount(
             int accountNumber,
             Customer customer,
-            double balance,
-            double overdraftLimit) {
+            BigDecimal balance,
+            BigDecimal overdraftLimit) {
 
         super(accountNumber, customer, balance);
 
-        if (overdraftLimit < 0) {
+        if (overdraftLimit == null
+                || overdraftLimit.compareTo(BigDecimal.ZERO) < 0) {
+
             throw new IllegalArgumentException(
-                    "Overdraft limit cannot be negative.");
+                    "Overdraft limit cannot be negative or null.");
         }
 
         this.overdraftLimit = overdraftLimit;
     }
 
     @Override
-    public void withdraw(double amount) {
-        if (amount <= 0) {
+    public void withdraw(BigDecimal amount) {
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             System.out.println("Withdrawal amount must be greater than zero.");
             return;
         }
 
-        if (getBalance() - amount < -overdraftLimit) {
-            System.out.println("Withdrawal denied: Overdraft limit exceeded.");
+        BigDecimal remainingBalance = getBalance().subtract(amount);
+
+        if (remainingBalance.compareTo(overdraftLimit.negate()) < 0) {
+            System.out.println(
+                    "Withdrawal denied: Overdraft limit exceeded.");
             return;
         }
 
-        setBalance(getBalance() - amount);
+        setBalance(remainingBalance);
 
         System.out.println("Current account withdrawal successful.");
-        System.out.println("Remaining Balance: " + getBalance());
+        System.out.println(
+                "Remaining Balance: " + getBalance().toPlainString());
     }
 
     @Override
-    public double calculateInterest() {
-        return 0.0;
+    public BigDecimal calculateInterest() {
+        return BigDecimal.ZERO;
     }
 
     @Override
     public void displayAccountDetails() {
+
         System.out.println("\n--- CURRENT ACCOUNT ---");
+
         super.displayAccountDetails();
-        System.out.println("Overdraft Limit: " + overdraftLimit);
+
+        System.out.println(
+                "Overdraft Limit: " + overdraftLimit.toPlainString());
     }
 }

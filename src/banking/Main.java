@@ -1,6 +1,8 @@
 
 package banking;
 
+import java.math.BigDecimal;
+
 public class Main {
 
     public static void main(String[] args) {
@@ -21,10 +23,17 @@ public class Main {
         bank.addCustomer(customer2);
 
         Account savingsAccount = new SavingsAccount(
-                1001, customer1, 10000.0, 2000.0, 4.5);
+                1001,
+                customer1,
+                new BigDecimal("10000.00"),
+                new BigDecimal("2000.00"),
+                new BigDecimal("4.5"));
 
         Account currentAccount = new CurrentAccount(
-                2001, customer2, 15000.0, 5000.0);
+                2001,
+                customer2,
+                new BigDecimal("15000.00"),
+                new BigDecimal("5000.00"));
 
         System.out.println("\nBank Name: " + bank.getBankName());
 
@@ -33,22 +42,22 @@ public class Main {
 
         System.out.println("\n--- BANKING OPERATIONS ---");
 
-        savingsAccount.deposit(2000);
-        savingsAccount.withdraw(3000);
+        savingsAccount.deposit(new BigDecimal("2000.00"));
+        savingsAccount.withdraw(new BigDecimal("3000.00"));
 
-        currentAccount.withdraw(18000);
-        currentAccount.withdraw(5000);
+        currentAccount.withdraw(new BigDecimal("18000.00"));
+        currentAccount.withdraw(new BigDecimal("5000.00"));
 
         System.out.println("\n--- INTEREST CALCULATION ---");
 
         System.out.println(
                 "Savings Account Interest: "
-                + savingsAccount.calculateInterest());
+                + savingsAccount.calculateInterest().toPlainString());
 
         System.out.println(
                 "Current Account Interest: "
-                + currentAccount.calculateInterest());
+                + currentAccount.calculateInterest().toPlainString());
 
-        System.out.println("\nPhase 2 completed successfully.");
+        System.out.println("\nPhase 3 completed successfully.");
     }
 }
