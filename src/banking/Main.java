@@ -2,125 +2,218 @@
 package banking;
 
 import java.math.BigDecimal;
+import java.util.Scanner;
 
 public class Main {
 
+    private static final Scanner scanner = new Scanner(System.in);
+
     public static void main(String[] args) {
 
-        System.out.println("================================");
-        System.out.println("     BANKING MANAGEMENT SYSTEM");
-        System.out.println("================================");
-
-        // Create bank.
         Bank bank = new Bank("Abhi National Bank");
 
-        // Register customers.
-        Customer customer1 = new Customer(
-                101, "Abhishek", "9876543210");
+        Customer customer1 =
+            new Customer(101, "Abhishek", "9876543210");
 
-        Customer customer2 = new Customer(
-                102, "Rahul", "9876501234");
+        Customer customer2 =
+            new Customer(102, "Rahul", "9876501234");
 
         bank.addCustomer(customer1);
         bank.addCustomer(customer2);
 
-        // Create accounts.
-        Account savingsAccount = new SavingsAccount(
+        SavingsAccount savingsAccount =
+            new SavingsAccount(
                 1001,
                 customer1,
                 new BigDecimal("10000.00"),
                 new BigDecimal("2000.00"),
-                new BigDecimal("4.5"));
+                new BigDecimal("4.5")
+            );
 
-        Account currentAccount = new CurrentAccount(
+        CurrentAccount currentAccount =
+            new CurrentAccount(
                 2001,
                 customer2,
                 new BigDecimal("15000.00"),
-                new BigDecimal("5000.00"));
+                new BigDecimal("5000.00")
+            );
 
-        // Register accounts.
         bank.addAccount(savingsAccount);
         bank.addAccount(currentAccount);
 
-        // Create banking service.
-        BankingService bankingService = new BankingService(bank);
+        BankingService service = new BankingService(bank);
 
-        System.out.println("\nBank Name: " + bank.getBankName());
+        System.out.println("================================");
+        System.out.println("     BANKING MANAGEMENT SYSTEM");
+        System.out.println("================================");
+        System.out.println("Welcome to " + bank.getBankName());
 
-        // Display account information.
-        bank.displayAllAccounts();
+        boolean running = true;
 
-        System.out.println("\n--- DEPOSIT TEST ---");
+        while (running) {
 
-        try {
-            bankingService.deposit(
-                    1001, new BigDecimal("2000.00"));
+            displayMenu();
 
-        } catch (InvalidAmountException
-                | AccountNotFoundException exception) {
+            int choice = readInteger("Enter your choice: ");
 
-            System.out.println("Error: " + exception.getMessage());
+            try {
+
+                switch (choice) {
+
+                    case 1:
+                        bank.displayAllAccounts();
+                        break;
+
+                    case 2:
+                        performDeposit(service);
+                        break;
+
+                    case 3:
+                        performWithdrawal(service);
+                        break;
+
+                    case 4:
+                        performTransfer(service);
+                        break;
+
+                    case 5:
+                        service.displayTransactionHistory();
+                        break;
+
+                    case 6:
+                        displayInterest(bank);
+                        break;
+
+                    case 0:
+                        running = false;
+                        System.out.println(
+                            "\nThank you for using "
+                            + bank.getBankName() + "."
+                        );
+                        break;
+
+                    default:
+                        System.out.println(
+                            "Invalid choice. Please select a valid option."
+                        );
+                }
+
+            } catch (RuntimeException e) {
+
+                System.out.println("\nOperation Error: " + e.getMessage());
+            }
         }
 
-        System.out.println("\n--- WITHDRAWAL TEST ---");
+        scanner.close();
+    }
 
-        try {
-            bankingService.withdraw(
-                    1001, new BigDecimal("3000.00"));
+    private static void displayMenu() {
 
-        } catch (InvalidAmountException
-                | InsufficientFundsException
-                | AccountNotFoundException exception) {
+        System.out.println("\n========== MAIN MENU ==========");
+        System.out.println("1. Display All Accounts");
+        System.out.println("2. Deposit Money");
+        System.out.println("3. Withdraw Money");
+        System.out.println("4. Transfer Funds");
+        System.out.println("5. View Transaction History");
+        System.out.println("6. Calculate Account Interest");
+        System.out.println("0. Exit");
+        System.out.println("===============================");
+    }
 
-            System.out.println("Error: " + exception.getMessage());
+    private static void performDeposit(BankingService service) {
+
+        System.out.println("\n--- DEPOSIT MONEY ---");
+
+        int accountNumber =
+            readInteger("Enter account number: ");
+
+        BigDecimal amount =
+            readAmount("Enter deposit amount: ");
+
+        service.deposit(accountNumber, amount);
+    }
+
+    private static void performWithdrawal(BankingService service) {
+
+        System.out.println("\n--- WITHDRAW MONEY ---");
+
+        int accountNumber =
+            readInteger("Enter account number: ");
+
+        BigDecimal amount =
+            readAmount("Enter withdrawal amount: ");
+
+        service.withdraw(accountNumber, amount);
+    }
+
+    private static void performTransfer(BankingService service) {
+
+        System.out.println("\n--- FUND TRANSFER ---");
+
+        int sourceAccount =
+            readInteger("Enter source account number: ");
+
+        int destinationAccount =
+            readInteger("Enter destination account number: ");
+
+        BigDecimal amount =
+            readAmount("Enter transfer amount: ");
+
+        service.transferFunds(
+            sourceAccount,
+            destinationAccount,
+            amount
+        );
+    }
+
+    private static void displayInterest(Bank bank) {
+
+        System.out.println("\n--- ACCOUNT INTEREST ---");
+
+        for (int accountNumber : new int[]{1001, 2001}) {
+
+            Account account =
+                bank.findAccountByNumber(accountNumber);
+
+            System.out.println(
+                "Account " + accountNumber
+                + " Interest: ₹"
+                + account.calculateInterest().toPlainString()
+            );
         }
+    }
 
-        System.out.println("\n--- FUND TRANSFER TEST ---");
+    private static int readInteger(String message) {
 
-        try {
-            bankingService.transferFunds(
-                    1001,
-                    2001,
-                    new BigDecimal("1000.00"));
+        while (true) {
 
-        } catch (InvalidAmountException
-                | InsufficientFundsException
-                | AccountNotFoundException
-                | IllegalArgumentException exception) {
+            System.out.print(message);
 
-            System.out.println("Transfer Error: " + exception.getMessage());
+            try {
+                return Integer.parseInt(scanner.nextLine().trim());
+
+            } catch (NumberFormatException e) {
+                System.out.println(
+                    "Invalid input. Please enter a whole number."
+                );
+            }
         }
+    }
 
-        System.out.println("\n--- FAILED TRANSFER TEST ---");
+    private static BigDecimal readAmount(String message) {
 
-        try {
-            bankingService.transferFunds(
-                    1001,
-                    2001,
-                    new BigDecimal("10000.00"));
+        while (true) {
 
-        } catch (InvalidAmountException
-                | InsufficientFundsException
-                | AccountNotFoundException
-                | IllegalArgumentException exception) {
+            System.out.print(message);
 
-            System.out.println("Transfer Error: " + exception.getMessage());
+            try {
+                return new BigDecimal(scanner.nextLine().trim());
+
+            } catch (NumberFormatException e) {
+                System.out.println(
+                    "Invalid amount. Please enter a valid number."
+                );
+            }
         }
-
-        System.out.println("\n--- FINAL ACCOUNT DETAILS ---");
-
-        bank.displayAllAccounts();
-
-        System.out.println("\n--- INTEREST CALCULATION ---");
-
-        System.out.println(
-                "Savings Account Interest: "
-                + savingsAccount.calculateInterest().toPlainString());
-
-        System.out.println(
-                "Current Account Interest: "
-                + currentAccount.calculateInterest().toPlainString());
-
-        System.out.println("\nPhase 5 completed successfully.");
     }
 }
