@@ -11,7 +11,7 @@ public class Main {
         System.out.println("     BANKING MANAGEMENT SYSTEM");
         System.out.println("================================");
 
-        bank bank = new bank("Abhi National Bank");
+        Bank bank = new Bank("Abhi National Bank");
 
         Customer customer1 = new Customer(
                 101, "Abhishek", "9876543210");
@@ -35,6 +35,9 @@ public class Main {
                 new BigDecimal("15000.00"),
                 new BigDecimal("5000.00"));
 
+        bank.addAccount(savingsAccount);
+        bank.addAccount(currentAccount);
+
         System.out.println("\nBank Name: " + bank.getBankName());
 
         savingsAccount.displayAccountDetails();
@@ -42,11 +45,55 @@ public class Main {
 
         System.out.println("\n--- BANKING OPERATIONS ---");
 
-        savingsAccount.deposit(new BigDecimal("2000.00"));
-        savingsAccount.withdraw(new BigDecimal("3000.00"));
+        try {
+            savingsAccount.deposit(new BigDecimal("2000.00"));
+            savingsAccount.withdraw(new BigDecimal("3000.00"));
 
-        currentAccount.withdraw(new BigDecimal("18000.00"));
-        currentAccount.withdraw(new BigDecimal("5000.00"));
+            currentAccount.withdraw(new BigDecimal("18000.00"));
+
+        } catch (InvalidAmountException
+                | InsufficientFundsException exception) {
+
+            System.out.println("Transaction Error: " + exception.getMessage());
+        }
+
+        System.out.println("\n--- INVALID TRANSACTION TEST ---");
+
+        try {
+            savingsAccount.deposit(new BigDecimal("-500.00"));
+
+        } catch (InvalidAmountException exception) {
+            System.out.println("Transaction Error: " + exception.getMessage());
+        }
+
+        System.out.println("\n--- INSUFFICIENT FUNDS TEST ---");
+
+        try {
+            savingsAccount.withdraw(new BigDecimal("10000.00"));
+
+        } catch (InsufficientFundsException exception) {
+            System.out.println("Transaction Error: " + exception.getMessage());
+        }
+
+        System.out.println("\n--- ACCOUNT SEARCH TEST ---");
+
+        try {
+            Account foundAccount = bank.findAccountByNumber(1001);
+
+            System.out.println(
+                    "Account found successfully: "
+                    + foundAccount.getAccountNumber());
+
+        } catch (AccountNotFoundException exception) {
+            System.out.println("Search Error: " + exception.getMessage());
+        }
+
+        try {
+            bank.findAccountByNumber(9999);
+
+        } catch (AccountNotFoundException exception) {
+            System.out.println("Search Error: " + exception.getMessage());
+        }
 
         System.out.println("\n--- INTEREST CALCULATION ---");
 
@@ -58,6 +105,6 @@ public class Main {
                 "Current Account Interest: "
                 + currentAccount.calculateInterest().toPlainString());
 
-        System.out.println("\nPhase 3 completed successfully.");
+        System.out.println("\nPhase 4 completed successfully.");
     }
 }

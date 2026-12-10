@@ -48,8 +48,8 @@ public abstract class Account {
     public void deposit(BigDecimal amount) {
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            System.out.println("Deposit amount must be greater than zero.");
-            return;
+            throw new InvalidAmountException(
+                    "Deposit amount must be greater than zero.");
         }
 
         balance = balance.add(amount);

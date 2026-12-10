@@ -23,7 +23,7 @@ public class SavingsAccount extends Account {
                 || balance.compareTo(minimumBalance) < 0) {
 
             throw new IllegalArgumentException(
-                    "Initial balance must meet the minimum balance requirement.");
+                    "Initial balance must meet minimum balance requirement.");
         }
 
         if (interestRate == null
@@ -41,16 +41,15 @@ public class SavingsAccount extends Account {
     public void withdraw(BigDecimal amount) {
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            System.out.println("Withdrawal amount must be greater than zero.");
-            return;
+            throw new InvalidAmountException(
+                    "Withdrawal amount must be greater than zero.");
         }
 
         BigDecimal remainingBalance = getBalance().subtract(amount);
 
         if (remainingBalance.compareTo(minimumBalance) < 0) {
-            System.out.println(
+            throw new InsufficientFundsException(
                     "Withdrawal denied: Minimum balance must be maintained.");
-            return;
         }
 
         setBalance(remainingBalance);
@@ -72,7 +71,6 @@ public class SavingsAccount extends Account {
     public void displayAccountDetails() {
 
         System.out.println("\n--- SAVINGS ACCOUNT ---");
-
         super.displayAccountDetails();
 
         System.out.println(
