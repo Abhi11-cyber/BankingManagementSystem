@@ -29,16 +29,17 @@ public class CurrentAccount extends Account {
     public void withdraw(BigDecimal amount) {
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            System.out.println("Withdrawal amount must be greater than zero.");
-            return;
+
+            throw new InvalidAmountException(
+                    "Withdrawal amount must be greater than zero.");
         }
 
         BigDecimal remainingBalance = getBalance().subtract(amount);
 
         if (remainingBalance.compareTo(overdraftLimit.negate()) < 0) {
-            System.out.println(
+
+            throw new InsufficientFundsException(
                     "Withdrawal denied: Overdraft limit exceeded.");
-            return;
         }
 
         setBalance(remainingBalance);
@@ -50,6 +51,7 @@ public class CurrentAccount extends Account {
 
     @Override
     public BigDecimal calculateInterest() {
+
         return BigDecimal.ZERO;
     }
 
