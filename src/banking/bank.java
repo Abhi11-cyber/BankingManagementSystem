@@ -71,4 +71,22 @@ public class Bank {
         throw new AccountNotFoundException(
                 "Account not found: " + accountNumber);
     }
+
+
+public void displayAllAccounts() {
+
+    System.out.println("\n--- ALL BANK ACCOUNTS ---");
+
+    if (accounts.isEmpty()) {
+        System.out.println("No accounts registered.");
+        return;
+    }
+
+    for (Account account : accounts) {
+        account.displayAccountDetails();
+        System.out.println("----------------------------");
+    }
+}
+
+
 }

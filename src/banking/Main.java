@@ -11,8 +11,10 @@ public class Main {
         System.out.println("     BANKING MANAGEMENT SYSTEM");
         System.out.println("================================");
 
+        // Create bank.
         Bank bank = new Bank("Abhi National Bank");
 
+        // Register customers.
         Customer customer1 = new Customer(
                 101, "Abhishek", "9876543210");
 
@@ -22,6 +24,7 @@ public class Main {
         bank.addCustomer(customer1);
         bank.addCustomer(customer2);
 
+        // Create accounts.
         Account savingsAccount = new SavingsAccount(
                 1001,
                 customer1,
@@ -35,65 +38,78 @@ public class Main {
                 new BigDecimal("15000.00"),
                 new BigDecimal("5000.00"));
 
+        // Register accounts.
         bank.addAccount(savingsAccount);
         bank.addAccount(currentAccount);
 
+        // Create banking service.
+        BankingService bankingService = new BankingService(bank);
+
         System.out.println("\nBank Name: " + bank.getBankName());
 
-        savingsAccount.displayAccountDetails();
-        currentAccount.displayAccountDetails();
+        // Display account information.
+        bank.displayAllAccounts();
 
-        System.out.println("\n--- BANKING OPERATIONS ---");
+        System.out.println("\n--- DEPOSIT TEST ---");
 
         try {
-            savingsAccount.deposit(new BigDecimal("2000.00"));
-            savingsAccount.withdraw(new BigDecimal("3000.00"));
-
-            currentAccount.withdraw(new BigDecimal("18000.00"));
+            bankingService.deposit(
+                    1001, new BigDecimal("2000.00"));
 
         } catch (InvalidAmountException
-                | InsufficientFundsException exception) {
+                | AccountNotFoundException exception) {
 
-            System.out.println("Transaction Error: " + exception.getMessage());
+            System.out.println("Error: " + exception.getMessage());
         }
 
-        System.out.println("\n--- INVALID TRANSACTION TEST ---");
+        System.out.println("\n--- WITHDRAWAL TEST ---");
 
         try {
-            savingsAccount.deposit(new BigDecimal("-500.00"));
+            bankingService.withdraw(
+                    1001, new BigDecimal("3000.00"));
 
-        } catch (InvalidAmountException exception) {
-            System.out.println("Transaction Error: " + exception.getMessage());
+        } catch (InvalidAmountException
+                | InsufficientFundsException
+                | AccountNotFoundException exception) {
+
+            System.out.println("Error: " + exception.getMessage());
         }
 
-        System.out.println("\n--- INSUFFICIENT FUNDS TEST ---");
+        System.out.println("\n--- FUND TRANSFER TEST ---");
 
         try {
-            savingsAccount.withdraw(new BigDecimal("10000.00"));
+            bankingService.transferFunds(
+                    1001,
+                    2001,
+                    new BigDecimal("1000.00"));
 
-        } catch (InsufficientFundsException exception) {
-            System.out.println("Transaction Error: " + exception.getMessage());
+        } catch (InvalidAmountException
+                | InsufficientFundsException
+                | AccountNotFoundException
+                | IllegalArgumentException exception) {
+
+            System.out.println("Transfer Error: " + exception.getMessage());
         }
 
-        System.out.println("\n--- ACCOUNT SEARCH TEST ---");
+        System.out.println("\n--- FAILED TRANSFER TEST ---");
 
         try {
-            Account foundAccount = bank.findAccountByNumber(1001);
+            bankingService.transferFunds(
+                    1001,
+                    2001,
+                    new BigDecimal("10000.00"));
 
-            System.out.println(
-                    "Account found successfully: "
-                    + foundAccount.getAccountNumber());
+        } catch (InvalidAmountException
+                | InsufficientFundsException
+                | AccountNotFoundException
+                | IllegalArgumentException exception) {
 
-        } catch (AccountNotFoundException exception) {
-            System.out.println("Search Error: " + exception.getMessage());
+            System.out.println("Transfer Error: " + exception.getMessage());
         }
 
-        try {
-            bank.findAccountByNumber(9999);
+        System.out.println("\n--- FINAL ACCOUNT DETAILS ---");
 
-        } catch (AccountNotFoundException exception) {
-            System.out.println("Search Error: " + exception.getMessage());
-        }
+        bank.displayAllAccounts();
 
         System.out.println("\n--- INTEREST CALCULATION ---");
 
@@ -105,6 +121,6 @@ public class Main {
                 "Current Account Interest: "
                 + currentAccount.calculateInterest().toPlainString());
 
-        System.out.println("\nPhase 4 completed successfully.");
+        System.out.println("\nPhase 5 completed successfully.");
     }
 }
